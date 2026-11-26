@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.idea/
+test/app.html
+test/harness.html
+test/shot*.png
+*.log
+.DS_Store

@@ -1,0 +1,12 @@
+{
+  "name": "agy-token-monitor",
+  "displayName": "Token 监视器",
+  "description": "实时监控 Antigravity 上下文 token 占用与 5 小时 / 每周额度，支持侧边栏紧凑常驻、macOS 顶部菜单栏常驻、置顶迷你悬浮条，全部可配置。",
+  "version": "2.0.0",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开 Token 监视器看看当前上下文用了多少",
+    "开启置顶悬浮条并把刷新频率改成 5 秒",
+    "我的 5 小时额度还剩多少，什么时候重置？"
+  ]
+}
