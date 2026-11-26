@@ -24,7 +24,7 @@
 直接把下面这句话发给 **Antigravity**（或其他支持终端工具的 AI 智能体），它会自动克隆仓库、按你的系统编译安装并启用插件：
 
 ```text
-请帮我安装 Antigravity Token Monitor 插件：克隆 <your-repo-url> 到本地，并根据当前操作系统运行对应的安装脚本（macOS/Linux 运行 ./install.sh，Windows 运行 .\install.ps1），完成后刷新 MCP 服务并确认插件已加载。
+请帮我安装 Antigravity Token Monitor 插件：克隆 https://github.com/YongzWang/agy-token-monitor.git 到本地，并根据当前操作系统运行对应的安装脚本（macOS/Linux 运行 ./install.sh，Windows 运行 .\install.ps1），完成后刷新 MCP 服务并确认插件已加载。
 ```
 
 ### 方式二：终端一键安装
@@ -32,7 +32,7 @@
 #### macOS / Linux
 
 ```bash
-git clone <your-repo-url> && cd agy-token-monitor && ./install.sh
+git clone https://github.com/YongzWang/agy-token-monitor.git && cd agy-token-monitor && ./install.sh
 ```
 
 卸载：
@@ -43,7 +43,7 @@ git clone <your-repo-url> && cd agy-token-monitor && ./install.sh
 #### Windows（PowerShell）
 
 ```powershell
-git clone <your-repo-url>; cd agy-token-monitor; .\install.ps1
+git clone https://github.com/YongzWang/agy-token-monitor.git; cd agy-token-monitor; .\install.ps1
 ```
 
 卸载：
