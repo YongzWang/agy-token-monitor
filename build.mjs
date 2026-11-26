@@ -14,9 +14,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const OUT =
-  process.env.PLUGIN_OUT ||
-  path.join(os.homedir(), '.gemini', 'config', 'plugins', 'agy-token-monitor');
+const OUT = process.env.PLUGIN_OUT
+  ? path.resolve(process.env.PLUGIN_OUT)
+  : path.join(os.homedir(), '.gemini', 'config', 'plugins', 'agy-token-monitor');
 const SKIP_HUD = process.argv.includes('--skip-hud');
 
 function findWindowsCsc() {

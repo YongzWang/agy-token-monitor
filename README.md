@@ -17,41 +17,41 @@
 
 ## 一键安装
 
-环境要求：**Node.js >= 18**（macOS 需已安装 Xcode Command Line Tools；Windows 无需额外工具链）。
+环境要求：**Node.js >= 18**（优先直接下载 GitHub Releases 预编译包，无需 `git`、`npm install` 或本地编译器；若对应架构无预编译包会自动回退到临时目录源码构建并清理）。
 
-### 方式一：让智能体一键安装（推荐）
+### 方式一：让智能体一键安装（最省事）
 
-直接把下面这句话发给 **Antigravity**（或其他支持终端工具的 AI 智能体），它会自动克隆仓库、按你的系统编译安装并启用插件：
+直接把下面这句话发给 **Antigravity**（或其他支持终端工具的 AI 智能体），它会自动按你的系统运行一行安装脚本并刷新插件：
 
 ```text
-请帮我安装 Antigravity Token Monitor 插件：克隆 https://github.com/YongzWang/agy-token-monitor.git 到本地，并根据当前操作系统运行对应的安装脚本（macOS/Linux 运行 ./install.sh，Windows 运行 .\install.ps1），完成后刷新 MCP 服务并确认插件已加载。
+请帮我安装 Antigravity Token Monitor 插件：根据当前系统运行一行安装命令（macOS/Linux 执行 curl -fsSL https://raw.githubusercontent.com/YongzWang/agy-token-monitor/main/install.sh | bash；Windows 执行 irm https://raw.githubusercontent.com/YongzWang/agy-token-monitor/main/install.ps1 | iex），完成后刷新 MCP 服务并确认插件已加载。
 ```
 
-### 方式二：终端一键安装
+### 方式二：终端一行直装
 
 #### macOS / Linux
 
 ```bash
-git clone https://github.com/YongzWang/agy-token-monitor.git && cd agy-token-monitor && ./install.sh
+curl -fsSL https://raw.githubusercontent.com/YongzWang/agy-token-monitor/main/install.sh | bash
 ```
 
 卸载：
 ```bash
-./install.sh --uninstall
+curl -fsSL https://raw.githubusercontent.com/YongzWang/agy-token-monitor/main/install.sh | bash -s -- --uninstall
 ```
 
 #### Windows（PowerShell）
 
 ```powershell
-git clone https://github.com/YongzWang/agy-token-monitor.git; cd agy-token-monitor; .\install.ps1
+irm https://raw.githubusercontent.com/YongzWang/agy-token-monitor/main/install.ps1 | iex
 ```
 
 卸载：
 ```powershell
-.\install.ps1 -Uninstall
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/YongzWang/agy-token-monitor/main/install.ps1))) -Uninstall
 ```
 
-安装脚本会自动完成依赖安装、构建插件、编译对应平台原生 HUD、安装到 `~/.gemini/config/plugins/agy-token-monitor` 并启动常驻 HUD，**无需重启 Antigravity**。
+安装完成后会自动安装到 `~/.gemini/config/plugins/agy-token-monitor` 并启动常驻 HUD，**无需重启 Antigravity**。
 
 ## 功能特性
 

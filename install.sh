@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# One-command installer / uninstaller for Antigravity Token Monitor (macOS & Linux).
-# Usage:
-#   ./install.sh                # install from local checkout
-#   ./install.sh --uninstall    # stop HUD and remove installed plugin
-#   REPO_URL=https://github.com/<user>/<repo>.git bash <(curl -fsSL ...)
+# One-line installer / uninstaller for Antigravity Token Monitor (macOS & Linux).
+# Remote install:
+#   curl -fsSL https://raw.githubusercontent.com/YongzWang/agy-token-monitor/main/install.sh | bash
+# Uninstall:
+#   curl -fsSL https://raw.githubusercontent.com/YongzWang/agy-token-monitor/main/install.sh | bash -s -- --uninstall
 set -euo pipefail
 
+REPO_SLUG="${REPO_SLUG:-YongzWang/agy-token-monitor}"
+REPO_URL="${REPO_URL:-https://github.com/${REPO_SLUG}.git}"
 PLUGIN_DIR="$HOME/.gemini/config/plugins/agy-token-monitor"
 DATA_DIR="$HOME/.gemini/antigravity/plugin_data/agy-token-monitor"
 
@@ -29,28 +31,63 @@ if [ "$NODE_MAJOR" -lt 18 ]; then
   exit 1
 fi
 
-WORK_DIR=""
-CLEANUP_DIR=""
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+
+install_from_local() {
+  echo "📦 正在安装依赖并从本地构建..."
+  npm install --no-audit --no-fund
+  npm run build
+}
+
+install_from_release() {
+  local os_name arch_name asset url
+  os_name="$(uname -s)"
+  arch_name="$(uname -m)"
+
+  if [ "$os_name" = "Darwin" ] && [ "$arch_name" = "arm64" ]; then
+    asset="agy-token-monitor-darwin-arm64.tar.gz"
+  elif [ "$os_name" = "Linux" ]; then
+    asset="agy-token-monitor-linux-x64.tar.gz"
+  else
+    return 1
+  fi
+
+  url="https://github.com/${REPO_SLUG}/releases/latest/download/${asset}"
+  echo "⬇ 正在下载预编译包 (${asset})..."
+  if ! curl -fsSL "$url" -o "$TMP_DIR/$asset" 2>/dev/null; then
+    return 1
+  fi
+
+  if [ -x "$PLUGIN_DIR/bin/hud.sh" ]; then
+    "$PLUGIN_DIR/bin/hud.sh" stop || true
+  fi
+  rm -rf "$PLUGIN_DIR"
+  mkdir -p "$PLUGIN_DIR"
+  tar -xzf "$TMP_DIR/$asset" -C "$PLUGIN_DIR"
+  chmod +x "$PLUGIN_DIR/bin/hud.sh" 2>/dev/null || true
+  chmod +x "$PLUGIN_DIR/bin/agy-token-hud" 2>/dev/null || true
+  return 0
+}
+
+install_from_source() {
+  if ! command -v git >/dev/null 2>&1; then
+    echo "❌ 预编译包不可用且未检测到 git，无法回退源码构建。" >&2
+    exit 1
+  fi
+  echo "⬇ 正在从源码拉取并构建..."
+  git clone --depth 1 "$REPO_URL" "$TMP_DIR/repo"
+  (cd "$TMP_DIR/repo" && npm install --no-audit --no-fund && npm run build)
+}
 
 if [ -f "./build.mjs" ] && [ -f "./package.json" ]; then
-  WORK_DIR="$(pwd)"
-elif [ -n "${REPO_URL:-}" ]; then
-  CLEANUP_DIR="$(mktemp -d)"
-  echo "⬇ 正在克隆仓库 $REPO_URL ..."
-  git clone --depth 1 "$REPO_URL" "$CLEANUP_DIR/repo"
-  WORK_DIR="$CLEANUP_DIR/repo"
+  install_from_local
+elif install_from_release; then
+  echo "✨ 预编译包安装成功"
 else
-  echo "❌ 请在项目根目录运行 ./install.sh，或通过 REPO_URL=<git-url> 指定仓库地址。" >&2
-  exit 1
+  echo "ℹ 未找到对应预编译包，自动切换为源码构建..."
+  install_from_source
 fi
-
-trap '[ -n "$CLEANUP_DIR" ] && rm -rf "$CLEANUP_DIR"' EXIT
-
-cd "$WORK_DIR"
-echo "📦 正在安装依赖..."
-npm install --no-audit --no-fund
-echo "🔨 正在构建并安装插件..."
-npm run build
 
 if [ "$(uname -s)" = "Darwin" ] && [ -x "$PLUGIN_DIR/bin/hud.sh" ]; then
   "$PLUGIN_DIR/bin/hud.sh" restart || true
