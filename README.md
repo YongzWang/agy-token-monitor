@@ -1,9 +1,6 @@
-# agy-menubar
+# agy-token-monitor
 
 轻量级、纯原生 macOS 菜单栏工具（Swift AppKit），用于实时监控 **Google Antigravity** 当前对话的上下文 Token 占用与模型额度（5 小时 / 每周限制）。
-
-> **为什么独立于 Antigravity 插件体系？**
-> 传统 MCP / 插件方式容易在 Antigravity 客户端更新重启后，因常驻子进程继承旧端口环境变量或插件刷新周期而失联。`agy-menubar` 完全脱离 Antigravity 插件与 MCP 体系，由 macOS `launchd` 独立托管，不占用 Agent 上下文，也不随客户端更新而失效。
 
 ## 核心特性
 
@@ -33,7 +30,7 @@ cd agy-token-monitor
 make install
 ```
 
-### 方式二：远程一键安装（推送到 GitHub 后可用）
+### 方式二：远程一键安装
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/YongzWang/agy-token-monitor/main/scripts/install.sh | bash
@@ -86,7 +83,7 @@ make clean      # 清理 build/ 目录
 ## 项目结构
 
 ```text
-agy-menubar/
+agy-token-monitor/
 ├── .gitignore
 ├── LICENSE
 ├── Makefile
@@ -102,7 +99,7 @@ agy-menubar/
 
 ## 工作原理与说明
 
-`agy-menubar` 通过读取 `~/.gemini/antigravity/daemon/hub_*.json` 获取本机 Antigravity Language Server 的端口与 `csrfToken`，以纯本地只读 HTTP POST 调用以下接口：
+`agy-token-monitor` 通过读取 `~/.gemini/antigravity/daemon/hub_*.json` 获取本机 Antigravity Language Server 的端口与 `csrfToken`，以纯本地只读 HTTP POST 调用以下接口：
 
 - `RetrieveUserQuotaSummary`（模型组 5 小时 / 每周额度与重置时间）
 - `GetAllCascadeTrajectories`（活跃对话列表）
