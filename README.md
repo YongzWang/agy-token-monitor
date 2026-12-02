@@ -37,13 +37,13 @@ curl -fsSL https://raw.githubusercontent.com/YongzWang/agy-token-monitor/main/sc
 ```
 
 安装脚本会自动完成以下操作：
-1. 编译 `src/AgyMenuBar.swift` 到 `~/.local/bin/agy-menubar`
-2. 渲染并写入 LaunchAgent 到 `~/Library/LaunchAgents/com.agy.menubar.plist`
+1. 编译 `src/AgyTokenMonitor.swift` 到 `~/.local/bin/agy-token-monitor`
+2. 渲染并写入 LaunchAgent 到 `~/Library/LaunchAgents/com.agy.token-monitor.plist`
 3. 加载并启动服务（配置 `RunAtLoad=true`，仅异常退出时自动拉起；菜单中点击退出不会强行复活）
 
 ## 配置说明
 
-运行配置保存在 `~/.config/agy-menubar/config.json`（也可通过菜单栏下拉项直接修改并自动持久化）：
+运行配置保存在 `~/.config/agy-token-monitor/config.json`（也可通过菜单栏下拉项直接修改并自动持久化）：
 
 ```json
 {
@@ -72,7 +72,7 @@ curl -fsSL https://raw.githubusercontent.com/YongzWang/agy-token-monitor/main/sc
 在仓库根目录执行：
 
 ```bash
-make build      # 仅编译到 build/agy-menubar（不安装）
+make build      # 仅编译到 build/agy-token-monitor（不安装）
 make install    # 编译并安装/更新 LaunchAgent 服务
 make restart    # 重启后台菜单栏服务
 make status     # 查看 launchd 与进程运行状态
@@ -89,12 +89,12 @@ agy-token-monitor/
 ├── Makefile
 ├── README.md
 ├── launchd/
-│   └── com.agy.menubar.plist.template
+│   └── com.agy.token-monitor.plist.template
 ├── scripts/
 │   ├── install.sh
 │   └── uninstall.sh
 └── src/
-    └── AgyMenuBar.swift
+    └── AgyTokenMonitor.swift
 ```
 
 ## 工作原理与说明
@@ -105,7 +105,7 @@ agy-token-monitor/
 - `GetAllCascadeTrajectories`（活跃对话列表）
 - `GetCascadeTrajectoryGeneratorMetadata`（当前对话上下文 Token 占用与模型调用统计）
 
-> 注意：上述本地 RPC 属于 Antigravity 客户端内部接口，无官方跨版本兼容承诺。若未来客户端升级变更了接口路径或字段结构，只需更新 `src/AgyMenuBar.swift` 并重新执行 `make install` 即可。
+> 注意：上述本地 RPC 属于 Antigravity 客户端内部接口，无官方跨版本兼容承诺。若未来客户端升级变更了接口路径或字段结构，只需更新 `src/AgyTokenMonitor.swift` 并重新执行 `make install` 即可。
 
 ## 卸载
 

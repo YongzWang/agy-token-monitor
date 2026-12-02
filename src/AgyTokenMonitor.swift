@@ -277,7 +277,7 @@ final class LanguageServerClient {
 
         if candidates.isEmpty {
             throw NSError(
-                domain: "AgyMenuBar",
+                domain: "AgyTokenMonitor",
                 code: Self.offlineErrorCode,
                 userInfo: [NSLocalizedDescriptionKey: "未找到运行中的 Antigravity 服务"]
             )
@@ -381,7 +381,7 @@ final class LanguageServerClient {
             )
         } catch let nsErr as NSError {
             invalidateCache()
-            let offline = (nsErr.domain == "AgyMenuBar" && nsErr.code == Self.offlineErrorCode)
+            let offline = (nsErr.domain == "AgyTokenMonitor" && nsErr.code == Self.offlineErrorCode)
             return MonitorSnapshot(
                 title: offline ? "离线" : "未连接",
                 model: "",
@@ -500,7 +500,7 @@ final class MenuBarController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     init(configDir: URL) {
         self.configDir = configDir
         self.configURL = configDir.appendingPathComponent("config.json")
-        self.pidURL = configDir.appendingPathComponent("agy-menubar.pid")
+        self.pidURL = configDir.appendingPathComponent("agy-token-monitor.pid")
         let envDir = ProcessInfo.processInfo.environment["ANTIGRAVITY_APP_DATA_DIR"]
         if let envDir = envDir, !envDir.isEmpty {
             self.daemonDir = URL(fileURLWithPath: envDir).appendingPathComponent("daemon")
@@ -923,8 +923,8 @@ func existingRunningPid(at pidURL: URL) -> pid_t? {
 }
 
 let configDir = FileManager.default.homeDirectoryForCurrentUser
-    .appendingPathComponent(".config/agy-menubar")
-let pidURL = configDir.appendingPathComponent("agy-menubar.pid")
+    .appendingPathComponent(".config/agy-token-monitor")
+let pidURL = configDir.appendingPathComponent("agy-token-monitor.pid")
 
 if let running = existingRunningPid(at: pidURL) {
     kill(running, SIGUSR1)

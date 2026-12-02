@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [ "$(uname -s)" != "Darwin" ]; then
-  echo "❌ agy-menubar 仅支持 macOS (Darwin)" >&2
+  echo "❌ agy-token-monitor 仅支持 macOS (Darwin)" >&2
   exit 1
 fi
 
@@ -14,11 +14,11 @@ fi
 
 REPO_SLUG="${REPO_SLUG:-YongzWang/agy-token-monitor}"
 REPO_URL="${REPO_URL:-https://github.com/${REPO_SLUG}.git}"
-LABEL="com.agy.menubar"
+LABEL="com.agy.token-monitor"
 BIN_DIR="$HOME/.local/bin"
-BIN_PATH="$BIN_DIR/agy-menubar"
-CFG_DIR="$HOME/.config/agy-menubar"
-LOG_PATH="$CFG_DIR/agy-menubar.log"
+BIN_PATH="$BIN_DIR/agy-token-monitor"
+CFG_DIR="$HOME/.config/agy-token-monitor"
+LOG_PATH="$CFG_DIR/agy-token-monitor.log"
 LAUNCH_DIR="$HOME/Library/LaunchAgents"
 PLIST_PATH="$LAUNCH_DIR/${LABEL}.plist"
 
@@ -34,12 +34,12 @@ SRC_ROOT=""
 if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   CANDIDATE="$(cd "$SCRIPT_DIR/.." && pwd)"
-  if [ -f "$CANDIDATE/src/AgyMenuBar.swift" ] && [ -f "$CANDIDATE/launchd/com.agy.menubar.plist.template" ]; then
+  if [ -f "$CANDIDATE/src/AgyTokenMonitor.swift" ] && [ -f "$CANDIDATE/launchd/com.agy.token-monitor.plist.template" ]; then
     SRC_ROOT="$CANDIDATE"
   fi
 fi
 
-if [ -z "$SRC_ROOT" ] && [ -f "./src/AgyMenuBar.swift" ] && [ -f "./launchd/com.agy.menubar.plist.template" ]; then
+if [ -z "$SRC_ROOT" ] && [ -f "./src/AgyTokenMonitor.swift" ] && [ -f "./launchd/com.agy.token-monitor.plist.template" ]; then
   SRC_ROOT="$(pwd)"
 fi
 
@@ -56,9 +56,9 @@ fi
 
 mkdir -p "$BIN_DIR" "$CFG_DIR" "$LAUNCH_DIR"
 
-echo "🔨 正在编译 agy-menubar..."
+echo "🔨 正在编译 agy-token-monitor..."
 swiftc -O -framework AppKit -framework Foundation \
-  "$SRC_ROOT/src/AgyMenuBar.swift" \
+  "$SRC_ROOT/src/AgyTokenMonitor.swift" \
   -o "$BIN_PATH"
 chmod +x "$BIN_PATH"
 
@@ -66,15 +66,15 @@ sed \
   -e "s|__LABEL__|${LABEL}|g" \
   -e "s|__BIN_PATH__|${BIN_PATH}|g" \
   -e "s|__LOG_PATH__|${LOG_PATH}|g" \
-  "$SRC_ROOT/launchd/com.agy.menubar.plist.template" > "$PLIST_PATH"
+  "$SRC_ROOT/launchd/com.agy.token-monitor.plist.template" > "$PLIST_PATH"
 
 UID_NUM="$(id -u)"
 launchctl bootout "gui/${UID_NUM}/${LABEL}" 2>/dev/null || true
 
-if pgrep -x "agy-menubar" >/dev/null 2>&1; then
-  pkill -x "agy-menubar" || true
+if pgrep -f "$BIN_PATH" >/dev/null 2>&1; then
+  pkill -f "$BIN_PATH" || true
   for _ in 1 2 3 4 5; do
-    if ! pgrep -x "agy-menubar" >/dev/null 2>&1; then
+    if ! pgrep -f "$BIN_PATH" >/dev/null 2>&1; then
       break
     fi
     sleep 0.2
