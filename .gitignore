@@ -1,8 +1,4 @@
-node_modules/
-dist/
-.idea/
-test/app.html
-test/harness.html
-test/shot*.png
-*.log
+build/
 .DS_Store
+*.log
+*.pid
